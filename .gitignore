@@ -6,3 +6,6 @@ bin64/
 *.suo
 *.opensdf
 dist/
+node_modules/
+docs/.vitepress/dist/
+docs/.vitepress/cache/
