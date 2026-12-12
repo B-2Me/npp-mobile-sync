@@ -1,4 +1,4 @@
-// NppIphoneSync — Notepad++ plugin entry points.
+// NppMobileSync — Notepad++ plugin entry points.
 // Export set follows the official plugin template (GPL-2.0, Don HO).
 #include "PluginDefinition.h"
 

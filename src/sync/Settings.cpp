@@ -66,7 +66,7 @@ void writeDefaultSettings(const std::wstring& iniPath)
 {
     // UTF-16LE + BOM so GetPrivateProfileString reads it regardless of ANSI codepage.
     std::wstring text =
-        L"; NppIphoneSync settings\r\n"
+        L"; NppMobileSync settings\r\n"
         L"[sync]\r\n"
         L"\r\n"
         L"; Folder on this PC whose contents get mirrored to the phone.\r\n"
@@ -96,7 +96,7 @@ void writeDefaultSettings(const std::wstring& iniPath)
         L"; .gitignore if remote_dir is a Syncthing folder.\r\n"
         L"git_auto_commit=0 ; 1 = git add -A + commit whenever the tree changes\r\n"
         L"git_push=0        ; 1 = also git push after each auto-commit\r\n"
-        L"git_commit_message= ; empty = 'npp-iphone-sync auto-commit'\r\n";
+        L"git_commit_message= ; empty = 'npp-mobile-sync auto-commit'\r\n";
 
     std::filesystem::create_directories(std::filesystem::path(iniPath).parent_path());
     std::ofstream f(iniPath, std::ios::binary | std::ios::trunc);

@@ -24,7 +24,7 @@ static bool g_ready = false;
 
 static void setStatus(const std::wstring& msg)
 {
-    std::wstring text = L"iPhone Sync: " + msg;
+    std::wstring text = L"Mobile Sync: " + msg;
     ::SendMessage(nppData._nppHandle, NPPM_SETSTATUSBAR, STATUSBAR_DOC_TYPE, (LPARAM)text.c_str());
 }
 
@@ -76,9 +76,9 @@ void onNppReady()
     wchar_t cfg[MAX_PATH] = {0};
     ::SendMessage(nppData._nppHandle, NPPM_GETPLUGINSCONFIGDIR, _countof(cfg), (LPARAM)cfg);
     fs::path cfgDir = cfg;
-    g_iniPath = cfgDir / L"NppIphoneSync.ini";
-    g_stateFile = cfgDir / L"NppIphoneSync.state";
-    g_logFile = cfgDir / L"NppIphoneSync.log";
+    g_iniPath = cfgDir / L"NppMobileSync.ini";
+    g_stateFile = cfgDir / L"NppMobileSync.state";
+    g_logFile = cfgDir / L"NppMobileSync.log";
 
     if (!fs::exists(g_iniPath))
         nppis::writeDefaultSettings(g_iniPath.wstring());
@@ -112,12 +112,12 @@ void onNppReady()
         d.uMask = DWS_ICONTAB | DWS_DF_CONT_RIGHT;
         d.hIconTab = (HICON)::LoadImageW((HINSTANCE)g_module,
             MAKEINTRESOURCEW(IDI_NPPSYNC), IMAGE_ICON, 16, 16, 0);
-        d.pszModuleName = L"NppIphoneSync.dll";
+        d.pszModuleName = L"NppMobileSync.dll";
         ::SendMessage(nppData._nppHandle, NPPM_DMMREGASDCKDLG, 0, (LPARAM)&d);
     }
 
     if (g_settings.remoteDir.empty()) {
-        setStatus(L"remote_dir not set - choose 'Settings...' in the iPhone Sync menu");
+        setStatus(L"remote_dir not set - choose 'Settings...' in the Mobile Sync menu");
         return;
     }
     startWorker();
@@ -168,8 +168,8 @@ void cmdSyncNow()
         setStatus(L"sync requested");
     } else {
         ::MessageBoxW(nppData._nppHandle,
-            L"remote_dir is not configured.\nSet it in Plugins > iPhone Sync > Settings...",
-            L"iPhone Sync", MB_OK | MB_ICONINFORMATION);
+            L"remote_dir is not configured.\nSet it in Plugins > Mobile Sync > Settings...",
+            L"Mobile Sync", MB_OK | MB_ICONINFORMATION);
     }
 }
 
@@ -179,7 +179,7 @@ void cmdSendCurrent()
     ::SendMessage(nppData._nppHandle, NPPM_GETFULLCURRENTPATH, _countof(path), (LPARAM)path);
     if (!path[0]) {
         ::MessageBoxW(nppData._nppHandle, L"No file on disk - save the document first.",
-            L"iPhone Sync", MB_OK | MB_ICONINFORMATION);
+            L"Mobile Sync", MB_OK | MB_ICONINFORMATION);
         return;
     }
     if (g_worker) {
@@ -187,8 +187,8 @@ void cmdSendCurrent()
         setStatus(std::wstring(L"sending ") + fs::path(path).filename().wstring());
     } else {
         ::MessageBoxW(nppData._nppHandle,
-            L"remote_dir is not configured.\nSet it in Plugins > iPhone Sync > Settings...",
-            L"iPhone Sync", MB_OK | MB_ICONINFORMATION);
+            L"remote_dir is not configured.\nSet it in Plugins > Mobile Sync > Settings...",
+            L"Mobile Sync", MB_OK | MB_ICONINFORMATION);
     }
 }
 

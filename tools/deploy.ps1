@@ -1,9 +1,9 @@
-# Deploys NppIphoneSync.dll into Notepad++'s plugin folder.
+# Deploys NppMobileSync.dll into Notepad++'s plugin folder.
 # Needs elevation for installed NPP (Program Files). Prefer tools\install.cmd
 # instead: it junctions the plugin dir to the build output, so future
 # rebuilds deploy automatically without elevation.
 param(
-    [string]$DllPath = "$PSScriptRoot\..\build\bin64\Release\NppIphoneSync.dll",
+    [string]$DllPath = "$PSScriptRoot\..\build\bin64\Release\NppMobileSync.dll",
     [string]$NppDir  = "$env:ProgramFiles\Notepad++"
 )
 
@@ -13,9 +13,9 @@ if (-not $dll) {
     exit 1
 }
 
-$destDir = Join-Path $NppDir "plugins\NppIphoneSync"
+$destDir = Join-Path $NppDir "plugins\NppMobileSync"
 New-Item -ItemType Directory -Force $destDir | Out-Null
-Copy-Item $dll (Join-Path $destDir "NppIphoneSync.dll") -Force
+Copy-Item $dll (Join-Path $destDir "NppMobileSync.dll") -Force
 
-Write-Host "Deployed NppIphoneSync.dll -> $destDir"
-Write-Host "Restart Notepad++, then configure via Plugins > iPhone Sync > Settings..."
+Write-Host "Deployed NppMobileSync.dll -> $destDir"
+Write-Host "Restart Notepad++, then configure via Plugins > Mobile Sync > Settings..."

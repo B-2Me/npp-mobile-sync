@@ -37,7 +37,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: NppIphoneSync-${{ matrix.suffix }}
+          name: NppMobileSync-${{ matrix.suffix }}
           path: dist/*.zip
           if-no-files-found: error
 

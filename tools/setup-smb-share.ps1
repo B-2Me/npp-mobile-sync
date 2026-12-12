@@ -17,4 +17,4 @@ if (-not (Get-SmbShare -Name $ShareName -ErrorAction SilentlyContinue)) {
 Write-Host ""
 Write-Host "iPhone: Files app -> ... -> Connect to Server -> smb://$env:COMPUTERNAME"
 Write-Host "        (or your Tailscale IP for off-LAN access)"
-Write-Host "Then set:  remote_dir=$Path   in NppIphoneSync.ini"
+Write-Host "Then set:  remote_dir=$Path   in NppMobileSync.ini"

@@ -1,11 +1,11 @@
-// Plugin glue for NppIphoneSync — structure follows the official
+// Plugin glue for NppMobileSync — structure follows the official
 // Notepad++ plugin template (GPL-2.0, Don HO).
 #ifndef PLUGINDEFINITION_H
 #define PLUGINDEFINITION_H
 
 #include "PluginInterface.h"
 
-const TCHAR NPP_PLUGIN_NAME[] = TEXT("iPhone Sync");
+const TCHAR NPP_PLUGIN_NAME[] = TEXT("Mobile Sync");
 const int nbFunc = 6;
 
 void pluginInit(HANDLE hModule);

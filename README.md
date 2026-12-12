@@ -1,14 +1,15 @@
-# NppIphoneSync
+# NppMobileSync
 
-A Notepad++ plugin that syncs a notes folder with an iPhone — **no Apple
-Developer account required**. The plugin never talks to Apple; it syncs a local
-folder with a "remote" folder that your phone can reach through whatever
-transport you choose (SMB share, iCloud Drive, Syncthing, ...).
+A Notepad++ plugin that syncs a notes folder with your phone — iPhone,
+Android, anything that can reach a shared folder. The plugin never talks to
+the device directly; it syncs a local folder with a "remote" folder that
+your phone can reach through whatever transport you choose (SMB share,
+Syncthing, iCloud Drive, ...).
 
 ## How it works
 
 ```
-Notepad++  ⇄  local_dir   ⇄  [SyncEngine]  ⇄  remote_dir  ⇄  iPhone
+Notepad++  ⇄  local_dir   ⇄  [SyncEngine]  ⇄  remote_dir  ⇄  phone
              (edit here)      two-way merge   (folder the    (via SMB share,
                                              phone can see)  iCloud, Syncthing)
 ```
@@ -18,13 +19,13 @@ The plugin mirrors `local_dir` ↔ `remote_dir` both ways:
 - watches both directories (`ReadDirectoryChangesW`, 1.5 s debounce; polling
   fallback when a folder can't be watched)
 - syncs on startup, on change, when you save a file inside `local_dir`, and on
-  demand via **Plugins → iPhone Sync → Sync now**
+  demand via **Plugins → Mobile Sync → Sync now**
 - change detection: size + mtime vs. last-sync state (4 s tolerance for
   SMB/FAT timestamp granularity); content hash when both sides differ
 - conflicts: **last-writer-wins**, losing copy preserved in
   `local_dir\.conflicts\` — nothing is ever silently lost
 - deletions propagate both ways
-- log: `%APPDATA%\Notepad++\plugins\config\NppIphoneSync.log`
+- log: `%APPDATA%\Notepad++\plugins\config\NppMobileSync.log`
 
 ## Pick your transport
 
@@ -57,23 +58,35 @@ Traffic never leaves your LAN/tailnet. Notes live only on your hardware.
 ### Syncthing (E2E, no server, works over internet) — **active setup**
 
 1. Syncthing on the PC shares `remote_dir` folder.
-2. iPhone: **Synctrain** (free, open source, 4.9★ — recommended) or
+2. **iPhone**: **Synctrain** (free, open source, 4.9★ — recommended) or
    **Möbius Sync** ($4.99 one-time, closed source, 20 MB free cap). Files
    surface in the Files app via a file-provider extension → edit with
    Runestone etc.
-3. Fully encrypted device-to-device; no cloud at all.
+3. **Android**: **Syncthing-Fork** on F-Droid/Play (the official app was
+   discontinued; the fork is maintained). Runs as a real background
+   service — near-real-time sync, none of iOS's suspension limitations.
+   Edit files in-place with any editor (Markor, etc.).
+4. Fully encrypted device-to-device; no cloud at all.
 
 Setup sketch: run a Syncthing instance on the PC sharing `remote_dir`
 (a dedicated `syncthing.exe --home <dir>` with a pinned
 `listenAddresses` port avoids clashing with any existing instance), pair
-the phone by device ID, and share the folder. In Synctrain set the PC
+the phone by device ID, and share the folder. Set the PC
 peer's address to `tcp://<pc-ip>:<port>` for direct LAN sync; note iOS
-only syncs while the app runs, so shorten the folder's rescan interval.
+only syncs while the app runs, so on iPhone shorten the folder's rescan
+interval (Android doesn't need this).
+
+### SMB on Android
+
+Any file-manager SMB client works — **Solid Explorer** or
+**Cx File Explorer** browse the share directly; editors open files
+in-place. `tools\setup-smb-share.ps1` on the PC side is unchanged.
 
 ### Git (version history)
 
 Set `remote_dir` to a git working copy and use *Send current file* / sync as
-normal; commit/push separately or wrap sync in a script. For real privacy use a
+normal; `git_auto_commit=1` (optionally `git_push=1`) commits remote-side
+changes automatically after syncs. For real privacy use a
 self-hosted remote (Gitea etc.) or git-crypt — a GitHub "private" repo is only
 access-controlled, not encrypted from the provider.
 
@@ -85,10 +98,10 @@ over WinHTTP slots in without touching the merge logic.
 
 ## Settings
 
-`Plugins → iPhone Sync → Settings...` opens the INI in Notepad++;
+`Plugins → Mobile Sync → Settings...` opens the INI in Notepad++;
 **saving it reloads the plugin config** (no restart needed).
 
-File: `%APPDATA%\Notepad++\plugins\config\NppIphoneSync.ini`
+File: `%APPDATA%\Notepad++\plugins\config\NppMobileSync.ini`
 
 ```ini
 [sync]
@@ -103,7 +116,7 @@ include=                                    ; if set, ONLY matching files sync
 
 git_auto_commit=0                           ; commit remote_dir changes (if it's a git repo)
 git_push=0                                  ; also push after auto-commit
-git_commit_message=                         ; empty = 'npp-iphone-sync auto-commit'
+git_commit_message=                         ; empty = 'npp-mobile-sync auto-commit'
 ```
 
 ## Build
@@ -114,7 +127,7 @@ Requires MSVC (VS 2022/2026). With the CMake bundled in VS:
 $cmake = "C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe"
 & $cmake -S . -B build -A x64
 & $cmake --build build --config Release
-# -> build\bin64\Release\NppIphoneSync.dll
+# -> build\bin64\Release\NppMobileSync.dll
 ```
 
 (Any CMake ≥ 3.21 with a VS or Ninja generator works.)
@@ -123,7 +136,7 @@ $cmake = "C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\Comm
 
 Recommended: double-click `tools\install.cmd` — it asks for elevation once
 (UAC) and creates a **junction** from
-`C:\Program Files\Notepad++\plugins\NppIphoneSync` to `build\bin64\Release`.
+`C:\Program Files\Notepad++\plugins\NppMobileSync` to `build\bin64\Release`.
 After that, every `cmake --build` output is already "deployed" — just restart
 Notepad++.
 
@@ -132,7 +145,7 @@ plugin folder; use it for a standalone install not tied to the build dir.
 
 Installed Notepad++ only loads plugins from `%ProgramFiles%\Notepad++\plugins`,
 so the initial install needs elevation either way.
-Restart Notepad++; menu appears under **Plugins → iPhone Sync**.
+Restart Notepad++; menu appears under **Plugins → Mobile Sync**.
 
 ## Menu commands
 
@@ -151,8 +164,8 @@ Restart Notepad++; menu appears under **Plugins → iPhone Sync**.
 `<ScintillaContextMenu>` (restart NPP to apply):
 
 ```xml
-<Item PluginEntryName="iPhone Sync" PluginCommandItemName="Sync now"/>
-<Item PluginEntryName="iPhone Sync" PluginCommandItemName="Send current file to phone" ItemNameAs="Send to phone"/>
+<Item PluginEntryName="Mobile Sync" PluginCommandItemName="Sync now"/>
+<Item PluginEntryName="Mobile Sync" PluginCommandItemName="Send current file to phone" ItemNameAs="Send to phone"/>
 ```
 
 **Explorer right-click → Send to** — drop a shortcut to

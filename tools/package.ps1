@@ -1,7 +1,7 @@
 # Packages the built DLL as a release zip in the layout Plugins Admin /
 # nppPluginList expect: <PluginName>\<PluginName>.dll at the zip root.
 param(
-    [string]$DllPath = "$PSScriptRoot\..\build\bin64\Release\NppIphoneSync.dll",
+    [string]$DllPath = "$PSScriptRoot\..\build\bin64\Release\NppMobileSync.dll",
     [string]$OutDir  = "$PSScriptRoot\..\dist",
     [string]$Suffix  = ""
 )
@@ -14,13 +14,13 @@ if (-not $ver) { $ver = "0.0.0" }
 
 $stage = Join-Path $env:TEMP "nppsync-pkg"
 Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue
-New-Item -ItemType Directory -Force "$stage\NppIphoneSync" | Out-Null
-Copy-Item $dll "$stage\NppIphoneSync\NppIphoneSync.dll"
+New-Item -ItemType Directory -Force "$stage\NppMobileSync" | Out-Null
+Copy-Item $dll "$stage\NppMobileSync\NppMobileSync.dll"
 
 New-Item -ItemType Directory -Force $OutDir | Out-Null
-$zip = Join-Path (Resolve-Path $OutDir) "NppIphoneSync.$ver$Suffix.zip"
+$zip = Join-Path (Resolve-Path $OutDir) "NppMobileSync.$ver$Suffix.zip"
 Remove-Item $zip -Force -ErrorAction SilentlyContinue
-Compress-Archive -Path "$stage\NppIphoneSync" -DestinationPath $zip
+Compress-Archive -Path "$stage\NppMobileSync" -DestinationPath $zip
 Remove-Item -Recurse -Force $stage
 
 $sha = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()

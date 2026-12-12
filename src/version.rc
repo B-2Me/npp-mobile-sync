@@ -21,10 +21,10 @@ BEGIN
             VALUE "CompanyName",      "B-2Me"
             VALUE "FileDescription",  "Notepad++ iPhone sync plugin"
             VALUE "FileVersion",      NPPSYNC_VER_STR
-            VALUE "InternalName",     "NppIphoneSync"
+            VALUE "InternalName",     "NppMobileSync"
             VALUE "LegalCopyright",   "MIT License"
-            VALUE "OriginalFilename", "NppIphoneSync.dll"
-            VALUE "ProductName",      "NppIphoneSync"
+            VALUE "OriginalFilename", "NppMobileSync.dll"
+            VALUE "ProductName",      "NppMobileSync"
             VALUE "ProductVersion",   NPPSYNC_VER_STR
         END
     END

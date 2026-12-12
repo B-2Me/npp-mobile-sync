@@ -184,7 +184,7 @@ void SyncWorker::gitAutoCommit()
         return;
 
     std::wstring msg = _s.gitCommitMessage.empty()
-        ? std::wstring(L"npp-iphone-sync auto-commit") : _s.gitCommitMessage;
+        ? std::wstring(L"npp-mobile-sync auto-commit") : _s.gitCommitMessage;
     msg.erase(std::remove(msg.begin(), msg.end(), L'"'), msg.end());
     int rc = runHidden(git + L"commit -m \"" + msg + L"\"", _s.remoteDir, 30000);
     logLine(_logFile, rc == 0 ? std::wstring(L"git: committed remote_dir changes")
