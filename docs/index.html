@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NppMobileSync — Notepad++ ⇄ phone folder sync</title>
+<meta name="description" content="A Notepad++ plugin that two-way syncs a notes folder with your phone (iPhone or Android) through any folder transport: Syncthing, SMB, iCloud Drive.">
+<style>
+  :root { --bg:#0d1117; --panel:#161b22; --edge:#30363d; --fg:#e6edf3; --dim:#8b949e; --accent:#58a6ff; }
+  * { box-sizing:border-box }
+  body { margin:0; font:16px/1.6 -apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--fg) }
+  .wrap { max-width:860px; margin:0 auto; padding:0 20px }
+  header.hero { padding:64px 0 40px; text-align:center }
+  h1 { font-size:2.6em; margin:0 0 8px; letter-spacing:-.5px }
+  .tag { color:var(--dim); font-size:1.15em; margin:0 0 28px }
+  .btns a { display:inline-block; margin:4px 6px; padding:10px 22px; border-radius:8px;
+            text-decoration:none; font-weight:600 }
+  .btns .pri { background:var(--accent); color:#0d1117 }
+  .btns .sec { border:1px solid var(--edge); color:var(--fg) }
+  section { padding:28px 0 }
+  h2 { font-size:1.4em; border-bottom:1px solid var(--edge); padding-bottom:8px }
+  .flow { background:var(--panel); border:1px solid var(--edge); border-radius:10px;
+          padding:18px 22px; font:14px/1.5 ui-monospace,Consolas,monospace;
+          overflow-x:auto; white-space:pre }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px }
+  .card { background:var(--panel); border:1px solid var(--edge); border-radius:10px; padding:16px 18px }
+  .card h3 { margin:0 0 6px; font-size:1.05em }
+  .card p { margin:0; color:var(--dim); font-size:.92em }
+  table { width:100%; border-collapse:collapse; font-size:.95em }
+  th,td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--edge); vertical-align:top }
+  th { color:var(--dim); font-weight:600 }
+  code { background:var(--panel); border:1px solid var(--edge); border-radius:4px; padding:1px 5px; font-size:.9em }
+  pre { background:var(--panel); border:1px solid var(--edge); border-radius:10px; padding:14px 18px; overflow-x:auto }
+  pre code { background:none; border:none; padding:0 }
+  ol li { margin:6px 0 }
+  footer { padding:36px 0 48px; color:var(--dim); font-size:.88em; text-align:center }
+  a { color:var(--accent) }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>NppMobileSync</h1>
+  <p class="tag">Two-way folder sync between Notepad++ and your phone — iPhone or Android.<br>
+     No accounts, no servers, no Apple Developer fee. Just a folder.</p>
+  <div class="btns">
+    <a class="pri" href="https://github.com/B-2Me/npp-mobile-sync/releases/latest">Download v1.0.0</a>
+    <a class="sec" href="https://github.com/B-2Me/npp-mobile-sync">GitHub</a>
+  </div>
+</header>
+
+<section>
+  <h2>How it works</h2>
+  <div class="flow">Notepad++  ⇄  local_dir   ⇄  [SyncEngine]  ⇄  remote_dir  ⇄  phone
+             (edit here)      two-way merge   (folder the    (Syncthing, SMB,
+                                             phone can see)  iCloud, ...)</div>
+  <p>The plugin never talks to your phone. It mirrors a local folder with a second
+  folder — and whatever transport you point that second folder at (a Syncthing share,
+  an SMB mount, an iCloud Drive folder) carries your notes to the device and back.</p>
+</section>
+
+<section>
+  <h2>Features</h2>
+  <div class="cards">
+    <div class="card"><h3>Real two-way merge</h3><p>Watches both directories with a
+      poll fallback; size+mtime state tracking; deletions propagate both ways.</p></div>
+    <div class="card"><h3>Nothing silently lost</h3><p>Conflicts resolve
+      last-writer-wins — the losing copy is preserved under
+      <code>.conflicts\</code>.</p></div>
+    <div class="card"><h3>Dockable status panel</h3><p>Last-sync summary, per-file
+      actions, live conflict list — double-click to open.</p></div>
+    <div class="card"><h3>Glob filters</h3><p><code>exclude=*.tmp,build/</code>,
+      <code>include=*.md</code> — INI-driven, case-insensitive.</p></div>
+    <div class="card"><h3>Git auto-commit</h3><p>Point <code>remote_dir</code> at a
+      git working copy for an automatic audit trail of every sync.</p></div>
+    <div class="card"><h3>Send To integration</h3><p>Right-click any file →
+      <em>Send to → Send to phone</em>. Zero admin, per-user.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Pick your transport</h2>
+  <table>
+    <tr><th>Transport</th><th>iPhone</th><th>Android</th><th>Notes</th></tr>
+    <tr><td><b>Syncthing</b></td>
+        <td>Synctrain (free, OSS)</td>
+        <td>Syncthing-Fork</td>
+        <td>E2E encrypted, no server. iOS suspends backgrounded apps — shorten the rescan interval.</td></tr>
+    <tr><td><b>SMB share</b></td>
+        <td>Files → Connect to Server</td>
+        <td>Solid Explorer / Cx</td>
+        <td>Most private — traffic never leaves your LAN/tailnet.</td></tr>
+    <tr><td><b>iCloud Drive</b></td>
+        <td>Built in</td>
+        <td>—</td>
+        <td>Least friction on iOS; enable Advanced Data Protection for E2E.</td></tr>
+    <tr><td><b>Cloud folders</b></td>
+        <td>OneDrive/Dropbox apps</td>
+        <td>FolderSync / Autosync</td>
+        <td>Any folder-mirroring service works identically.</td></tr>
+    <tr><td><b>Git</b></td>
+        <td>Working Copy / any git client</td>
+        <td>Termux, MGit</td>
+        <td>Version history on the wire; <code>git_auto_commit</code> built in.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Install</h2>
+  <ol>
+    <li>Download <code>NppMobileSync.1.0.0.&lt;arch&gt;.zip</code> from
+        <a href="https://github.com/B-2Me/npp-mobile-sync/releases/latest">releases</a>
+        (x64 / x86 / ARM64 — CI-built).</li>
+    <li>Unzip into <code>C:\Program Files\Notepad++\plugins\</code> so you get
+        <code>plugins\NppMobileSync\NppMobileSync.dll</code>.</li>
+    <li>Restart Notepad++ → <b>Plugins → Mobile Sync → Settings…</b> → set
+        <code>remote_dir</code> to the folder your phone can reach. Saving the INI
+        live-reloads — no restart needed.</li>
+  </ol>
+  <p>For development checkouts, <code>tools\install.cmd</code> junctions the plugin
+  folder at your build output — every <code>cmake --build</code> is instantly deployed.</p>
+</section>
+
+<section>
+  <h2>Configure</h2>
+  <pre><code>[sync]
+local_dir=C:\Users\you\Documents\NppSync   ; what you edit in NPP
+remote_dir=                                 ; folder the phone can reach
+auto_sync=1      sync_on_save=1   poll_seconds=30
+exclude=*.tmp,build/                        ; globs never synced
+include=                                    ; if set, ONLY these sync
+git_auto_commit=0  git_push=0               ; if remote_dir is a git repo</code></pre>
+</section>
+
+<footer>
+  NppMobileSync · GPL-2.0 (Notepad++ plugin template) ·
+  <a href="https://github.com/B-2Me/npp-mobile-sync">source</a> ·
+  <a href="https://github.com/B-2Me/npp-mobile-sync/issues">issues</a>
+</footer>
+
+</div>
+</body>
+</html>
