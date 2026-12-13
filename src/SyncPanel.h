@@ -34,6 +34,8 @@ private:
     void openSelectedConflict();
     void openSelectedActivity();
     void seedFromLog();
+    void addActivity(const std::wstring& ts, const std::wstring& msg);
+    void showActivitySel();
 
     HWND _hSelf = nullptr;
     HINSTANCE _hInst = nullptr;
@@ -41,5 +43,6 @@ private:
     bool _visible = false;
     std::wstring _localDir;
     std::wstring _logFile;
+    std::wstring _lastSummary;
     DockedWidgetData _data{};
 };

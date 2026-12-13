@@ -46,16 +46,33 @@ void SyncPanel::setStatus(const std::wstring& s)
         ::SetDlgItemTextW(_hSelf, IDC_LBL_STATUS, s.c_str());
 }
 
+void SyncPanel::addActivity(const std::wstring& ts, const std::wstring& msg)
+{
+    HWND lb = ::GetDlgItem(_hSelf, IDC_LST_ACTIVITY);
+    int i = (int)::SendMessageW(lb, LB_ADDSTRING, 0, (LPARAM)msg.c_str());
+    if (i >= 0)
+        ::SendMessageW(lb, LB_SETITEMDATA, i, (LPARAM)new std::wstring(ts));
+}
+
 void SyncPanel::showReport(const nppis::SyncReport& rep)
 {
     if (!_hSelf) return;
     HWND lb = ::GetDlgItem(_hSelf, IDC_LST_ACTIVITY);
+    const std::wstring ts = nppis::timestampNow(); // YYYYMMDD-HHMMSS
+    const std::wstring stamp = ts.substr(0, 4) + L"-" + ts.substr(4, 2) + L"-" +
+        ts.substr(6, 2) + L" " + ts.substr(9, 2) + L":" + ts.substr(11, 2) +
+        L":" + ts.substr(13, 2);
     for (const auto& m : rep.messages)
-        ::SendMessageW(lb, LB_ADDSTRING, 0, (LPARAM)m.c_str());
+        addActivity(stamp, m);
     int n = (int)::SendMessageW(lb, LB_GETCOUNT, 0, 0);
-    while (n > 200) { ::SendMessageW(lb, LB_DELETESTRING, 0, 0); --n; }
+    while (n > 200) {
+        delete (std::wstring*)::SendMessageW(lb, LB_GETITEMDATA, 0, 0);
+        ::SendMessageW(lb, LB_DELETESTRING, 0, 0);
+        --n;
+    }
     ::SendMessageW(lb, LB_SETTOPINDEX, (WPARAM)(n > 0 ? n - 1 : 0), 0);
-    setStatus(rep.summary());
+    _lastSummary = rep.summary();
+    setStatus(_lastSummary);
     refreshConflicts();
 }
 
@@ -121,7 +138,7 @@ void SyncPanel::seedFromLog()
         if (msg.rfind("   ", 0) == 0) {
             std::wstring w = nppis::u82w(msg);
             while (!w.empty() && iswspace(w.front())) w.erase(w.begin());
-            ::SendMessageW(lb, LB_ADDSTRING, 0, (LPARAM)w.c_str());
+            addActivity(nppis::u82w(line.substr(0, 19)), w);
             ++added;
         } else if (msg.rfind("sync (", 0) == 0) {
             lastSummary = nppis::u82w(msg.substr(5));
@@ -132,7 +149,18 @@ void SyncPanel::seedFromLog()
     }
     int n = (int)::SendMessageW(lb, LB_GETCOUNT, 0, 0);
     ::SendMessageW(lb, LB_SETTOPINDEX, (WPARAM)(n > 0 ? n - 1 : 0), 0);
-    if (!lastSummary.empty()) setStatus(lastSummary);
+    if (!lastSummary.empty()) { _lastSummary = lastSummary; setStatus(lastSummary); }
+}
+
+void SyncPanel::showActivitySel()
+{
+    HWND lb = ::GetDlgItem(_hSelf, IDC_LST_ACTIVITY);
+    int sel = (int)::SendMessageW(lb, LB_GETCURSEL, 0, 0);
+    if (sel < 0) { if (!_lastSummary.empty()) setStatus(_lastSummary); return; }
+    wchar_t text[1024] = {0};
+    ::SendMessageW(lb, LB_GETTEXT, sel, (LPARAM)text);
+    auto* ts = (std::wstring*)::SendMessageW(lb, LB_GETITEMDATA, sel, 0);
+    setStatus(ts ? *ts + L"  " + text : std::wstring(text));
 }
 
 void SyncPanel::openSelectedActivity()
@@ -244,9 +272,18 @@ INT_PTR CALLBACK SyncPanel::dlgProc(HWND hDlg, UINT msg, WPARAM wp, LPARAM lp)
             break;
         case IDC_LST_ACTIVITY:
             if (HIWORD(wp) == LBN_DBLCLK) { self->openSelectedActivity(); return TRUE; }
+            if (HIWORD(wp) == LBN_SELCHANGE) { self->showActivitySel(); return TRUE; }
+            if (HIWORD(wp) == LBN_SELCANCEL) { self->showActivitySel(); return TRUE; }
             break;
         }
         break;
+    case WM_DESTROY: {
+        HWND lb = ::GetDlgItem(hDlg, IDC_LST_ACTIVITY);
+        int n = (int)::SendMessageW(lb, LB_GETCOUNT, 0, 0);
+        for (int i = 0; i < n; ++i)
+            delete (std::wstring*)::SendMessageW(lb, LB_GETITEMDATA, i, 0);
+        return TRUE;
+    }
     }
     return FALSE;
 }
