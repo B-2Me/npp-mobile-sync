@@ -1,8 +1,10 @@
 #include "SyncPanel.h"
 #include "Notepad_plus_msgs.h"
 #include "resource.h"
+#include "sync/Util.h"
 #include <algorithm>
 #include <filesystem>
+#include <fstream>
 #include <vector>
 
 namespace fs = std::filesystem;
@@ -87,6 +89,52 @@ void SyncPanel::openSelectedConflict()
         onOpenConflict((fs::path(_localDir) / L".conflicts" / name).wstring());
 }
 
+void SyncPanel::seedFromLog()
+{
+    if (!_hSelf || _logFile.empty()) return;
+    std::error_code ec;
+    auto sz = fs::file_size(_logFile, ec);
+    if (ec || sz == 0) return;
+
+    std::ifstream f(_logFile, std::ios::binary);
+    if (!f) return;
+    const std::streamoff tail = 256 * 1024;
+    if ((std::streamoff)sz > tail) f.seekg((std::streamoff)sz - tail);
+    std::string buf((size_t)std::min<std::streamoff>((std::streamoff)sz, tail), '\0');
+    f.read(buf.data(), (std::streamsize)buf.size());
+    buf.resize((size_t)f.gcount());
+
+    // log lines are "YYYY-MM-DD HH:MM:SS  <msg>"; sync-report messages are
+    // logged indented ("   msg"), each pass headed by "sync (<reason>) ..."
+    HWND lb = ::GetDlgItem(_hSelf, IDC_LST_ACTIVITY);
+    std::wstring lastSummary;
+    int added = 0;
+    size_t pos = buf.find('\n');
+    if (pos == std::string::npos) pos = 0; else ++pos; // drop partial first line
+    for (; pos < buf.size();) {
+        size_t end = buf.find('\n', pos);
+        std::string line = buf.substr(pos, end == std::string::npos ? std::string::npos : end - pos);
+        pos = end == std::string::npos ? buf.size() : end + 1;
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.size() <= 21 || line[4] != '-' || line[13] != ':') continue;
+        std::string msg = line.substr(21);
+        if (msg.rfind("   ", 0) == 0) {
+            std::wstring w = nppis::u82w(msg);
+            while (!w.empty() && iswspace(w.front())) w.erase(w.begin());
+            ::SendMessageW(lb, LB_ADDSTRING, 0, (LPARAM)w.c_str());
+            ++added;
+        } else if (msg.rfind("sync (", 0) == 0) {
+            lastSummary = nppis::u82w(msg.substr(5));
+            while (!lastSummary.empty() && iswspace(lastSummary.front()))
+                lastSummary.erase(lastSummary.begin());
+        }
+        if (added > 200) break;
+    }
+    int n = (int)::SendMessageW(lb, LB_GETCOUNT, 0, 0);
+    ::SendMessageW(lb, LB_SETTOPINDEX, (WPARAM)(n > 0 ? n - 1 : 0), 0);
+    if (!lastSummary.empty()) setStatus(lastSummary);
+}
+
 void SyncPanel::openSelectedActivity()
 {
     HWND lb = ::GetDlgItem(_hSelf, IDC_LST_ACTIVITY);
@@ -111,25 +159,41 @@ void SyncPanel::layout()
 {
     if (!_hSelf) return;
     RECT rc; ::GetClientRect(_hSelf, &rc);
-    const int w = rc.right, h = rc.bottom, m = 7;
-    if (w < 2 * m + 20 || h < 80) return; // degenerate size during dock transitions
+    const int w = rc.right, h = rc.bottom;
+
+    // measure in the control's own font so the layout scales with DPI —
+    // hardcoded pixel rows clip the caption above 96 DPI
+    HWND lbl = ::GetDlgItem(_hSelf, IDC_LBL_LS);
+    HDC dc = ::GetDC(lbl);
+    HFONT f = (HFONT)::SendMessageW(lbl, WM_GETFONT, 0, 0);
+    HGDIOBJ oldF = f ? ::SelectObject(dc, f) : nullptr;
+    SIZE sz{};
+    ::GetTextExtentPoint32W(dc, L"Last sync:", 10, &sz);
+    if (oldF) ::SelectObject(dc, oldF);
+    ::ReleaseDC(lbl, dc);
+
+    const int lineH = sz.cy > 0 ? sz.cy : 12;
+    const int m = lineH / 2 + 2;
+    if (w < 2 * m + 20 || h < 4 * lineH + 40) return; // degenerate dock size
 
     // top-down flow: status | activity list | "Conflicts:" | conflict list | buttons
     int y = m;
-    ::MoveWindow(::GetDlgItem(_hSelf, IDC_LBL_LS), m, y + 1, 56, 10, TRUE);
-    ::MoveWindow(::GetDlgItem(_hSelf, IDC_LBL_STATUS), m + 60, y + 1, w - m - 62, 10, TRUE);
-    y += 14;
+    const int lblW = sz.cx + 4;
+    ::MoveWindow(lbl, m, y, lblW, lineH, TRUE);
+    ::MoveWindow(::GetDlgItem(_hSelf, IDC_LBL_STATUS),
+        m + lblW + 4, y, w - (m + lblW + 4) - m, lineH, TRUE);
+    y += lineH + m / 2 + 2;
 
-    const int btnH = 16, btnY = h - m - btnH;
-    const int lbl2H = 12;
+    const int btnH = lineH + 6, btnY = h - m - btnH;
+    const int lbl2H = lineH + 4;
     int conflH = (btnY - y - m - lbl2H - m) * 2 / 5;   // ~40% of the free space
-    if (conflH < 40) conflH = 40;
+    if (conflH < 3 * lineH) conflH = 3 * lineH;
     const int conflLblY = btnY - m - conflH - lbl2H;
     const int actH = conflLblY - m - y;                 // activity gets the rest
-    if (actH < 30) return;                              // too small to lay out sanely
+    if (actH < 2 * lineH) return;                       // too small to lay out sanely
 
     ::MoveWindow(::GetDlgItem(_hSelf, IDC_LST_ACTIVITY), m, y, w - 2 * m, actH, TRUE);
-    ::MoveWindow(::GetDlgItem(_hSelf, IDC_LBL_CONFLICTS), m, conflLblY, 120, lbl2H - 2, TRUE);
+    ::MoveWindow(::GetDlgItem(_hSelf, IDC_LBL_CONFLICTS), m, conflLblY, w - 2 * m, lineH, TRUE);
     ::MoveWindow(::GetDlgItem(_hSelf, IDC_LST_CONFLICTS), m, conflLblY + lbl2H, w - 2 * m, conflH, TRUE);
 
     const int bw = (w - 2 * m - 12) / 3;
@@ -149,6 +213,7 @@ INT_PTR CALLBACK SyncPanel::dlgProc(HWND hDlg, UINT msg, WPARAM wp, LPARAM lp)
     switch (msg) {
     case WM_INITDIALOG:
         self->_hSelf = hDlg;
+        self->seedFromLog();
         return TRUE;
     case WM_SIZE:
         self->layout();

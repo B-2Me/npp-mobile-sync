@@ -16,6 +16,7 @@ public:
     void toggle();
 
     void setLocalDir(const std::wstring& dir) { _localDir = dir; }
+    void setLogFile(const std::wstring& f) { _logFile = f; }
     void setStatus(const std::wstring& s);
     void showReport(const nppis::SyncReport& rep);
     void refreshConflicts();
@@ -32,11 +33,13 @@ private:
     void layout();
     void openSelectedConflict();
     void openSelectedActivity();
+    void seedFromLog();
 
     HWND _hSelf = nullptr;
     HINSTANCE _hInst = nullptr;
     HWND _hNpp = nullptr;
     bool _visible = false;
     std::wstring _localDir;
+    std::wstring _logFile;
     DockedWidgetData _data{};
 };

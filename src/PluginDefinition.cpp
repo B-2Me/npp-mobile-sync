@@ -96,6 +96,7 @@ void onNppReady()
 
     g_panel.init((HINSTANCE)g_module, nppData._nppHandle);
     g_panel.setLocalDir(g_settings.localDir);
+    g_panel.setLogFile(g_logFile.wstring());
     g_panel.onSyncNow = [] { cmdSyncNow(); };
     g_panel.onOpenConflict = [](const std::wstring& p) {
         ::SendMessage(nppData._nppHandle, NPPM_DOOPEN, 0, (LPARAM)p.c_str());
