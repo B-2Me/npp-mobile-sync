@@ -25,7 +25,7 @@ export default defineConfig({
       { text: 'Guide', link: '/guide/getting-started' },
       { text: 'Transports', link: '/transports/' },
       { text: 'Development', link: '/development' },
-      { text: 'v1.0.0', link: 'https://github.com/B-2Me/npp-mobile-sync/releases/latest' },
+      { text: 'v1.0.1', link: 'https://github.com/B-2Me/npp-mobile-sync/releases/latest' },
     ],
     sidebar: [
       {
