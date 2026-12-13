@@ -116,8 +116,8 @@ void SyncPanel::layout()
 
     // top-down flow: status | activity list | "Conflicts:" | conflict list | buttons
     int y = m;
-    ::MoveWindow(::GetDlgItem(_hSelf, IDC_LBL_LS), m, y + 1, 40, 10, TRUE);
-    ::MoveWindow(::GetDlgItem(_hSelf, IDC_LBL_STATUS), 48, y + 1, w - 55, 10, TRUE);
+    ::MoveWindow(::GetDlgItem(_hSelf, IDC_LBL_LS), m, y + 1, 56, 10, TRUE);
+    ::MoveWindow(::GetDlgItem(_hSelf, IDC_LBL_STATUS), m + 60, y + 1, w - m - 62, 10, TRUE);
     y += 14;
 
     const int btnH = 16, btnY = h - m - btnH;
