@@ -179,9 +179,14 @@ void SyncPanel::layout()
     // top-down flow: status | activity list | "Conflicts:" | conflict list | buttons
     int y = m;
     const int lblW = sz.cx + 4;
-    ::MoveWindow(lbl, m, y, lblW, lineH, TRUE);
+    const int statX = m + lblW + 4;
+    // too narrow for caption + status -> drop the caption, full-width status
+    const bool narrow = w < statX + 12 * lineH;
+    ::ShowWindow(lbl, narrow ? SW_HIDE : SW_SHOW);
+    const int sx = narrow ? m : statX;
+    if (!narrow) ::MoveWindow(lbl, m, y, lblW, lineH, TRUE);
     ::MoveWindow(::GetDlgItem(_hSelf, IDC_LBL_STATUS),
-        m + lblW + 4, y, w - (m + lblW + 4) - m, lineH, TRUE);
+        sx, y, w - sx - m, lineH, TRUE);
     y += lineH + m / 2 + 2;
 
     const int btnH = lineH + 6, btnY = h - m - btnH;
