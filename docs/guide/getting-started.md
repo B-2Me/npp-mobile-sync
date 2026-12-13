@@ -4,11 +4,7 @@ NppMobileSync mirrors a folder you edit in Notepad++ (`local_dir`) with a
 second folder your phone can reach (`remote_dir`). The plugin itself never
 touches the network — the transport is whatever syncs `remote_dir` for you.
 
-```text
-Notepad++  ⇄  local_dir   ⇄  [SyncEngine]  ⇄  remote_dir  ⇄  phone
-             (edit here)      two-way merge   (folder the    (Syncthing, SMB,
-                                             phone can see)  iCloud, ...)
-```
+<div class="diagram"><img src="/diagram.svg" alt="Notepad++ to phone sync pipeline"></div>
 
 ## 1. Install the plugin
 

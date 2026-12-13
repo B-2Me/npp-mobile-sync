@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 150" font-family="ui-monospace,Consolas,monospace">
+  <defs>
+    <marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 z" fill="#14b8a6"/>
+    </marker>
+    <marker id="ah2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse">
+      <path d="M0 0 L8 4 L0 8 z" fill="#14b8a6"/>
+    </marker>
+  </defs>
+
+  <style>
+    .box  { fill:#161b22; stroke:#30363d; stroke-width:1.5; }
+    .core { fill:#0d2e2a; stroke:#14b8a6; stroke-width:1.5; }
+    .t    { fill:#e6edf3; font-size:16px; font-weight:600; }
+    .s    { fill:#8b949e; font-size:11.5px; }
+    .arr  { stroke:#14b8a6; stroke-width:2.2; fill:none; }
+  </style>
+
+  <!-- boxes: NPP | local_dir | engine | remote_dir | phone -->
+  <rect class="box"  x="10"   y="38" width="150" height="64" rx="10"/>
+  <rect class="box"  x="206"  y="38" width="150" height="64" rx="10"/>
+  <rect class="core" x="402"  y="38" width="130" height="64" rx="10"/>
+  <rect class="box"  x="578"  y="38" width="150" height="64" rx="10"/>
+  <rect class="box"  x="774"  y="38" width="136" height="64" rx="10"/>
+
+  <!-- bidirectional arrows -->
+  <path class="arr" d="M164 62 h38"  marker-end="url(#ah)"/>
+  <path class="arr" d="M202 82 h-38" marker-end="url(#ah)"/>
+  <path class="arr" d="M360 62 h38"  marker-end="url(#ah)"/>
+  <path class="arr" d="M398 82 h-38" marker-end="url(#ah)"/>
+  <path class="arr" d="M536 62 h38"  marker-end="url(#ah)"/>
+  <path class="arr" d="M574 82 h-38" marker-end="url(#ah)"/>
+  <path class="arr" d="M732 62 h38"  marker-end="url(#ah)"/>
+  <path class="arr" d="M770 82 h-38" marker-end="url(#ah)"/>
+
+  <!-- labels -->
+  <text class="t" x="85"  y="66" text-anchor="middle">Notepad++</text>
+  <text class="s" x="85"  y="88" text-anchor="middle">edit here</text>
+
+  <text class="t" x="281" y="66" text-anchor="middle">local_dir</text>
+  <text class="s" x="281" y="88" text-anchor="middle">your notes folder</text>
+
+  <text class="t" x="467" y="66" text-anchor="middle">SyncEngine</text>
+  <text class="s" x="467" y="88" text-anchor="middle">two-way merge</text>
+
+  <text class="t" x="653" y="66" text-anchor="middle">remote_dir</text>
+  <text class="s" x="653" y="88" text-anchor="middle">folder the phone sees</text>
+
+  <text class="t" x="842" y="66" text-anchor="middle">phone</text>
+  <text class="s" x="842" y="88" text-anchor="middle">Syncthing · SMB · iCloud</text>
+
+  <!-- side captions -->
+  <text class="s" x="460" y="128" text-anchor="middle">the plugin only ever touches the filesystem — the transport is your choice</text>
+</svg>

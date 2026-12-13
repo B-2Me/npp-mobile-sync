@@ -10,6 +10,8 @@ phone at all.
 3. On iPhone, files appear in **Files → iCloud Drive → NppSync** —
    edit with Runestone, Pretext, iA Writer, etc.
 
+<!-- TODO(screenshot): icloud-files.png — Files app showing iCloud Drive/NppSync folder -->
+
 ## Privacy note
 
 Enable **Advanced Data Protection** (Settings → iCloud → ADP): iCloud

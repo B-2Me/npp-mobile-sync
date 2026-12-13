@@ -1,0 +1,59 @@
+/* NppMobileSync brand — teal/cyan "sync" palette */
+
+:root {
+  --vp-c-brand-1: #0f766e;
+  --vp-c-brand-2: #0d9488;
+  --vp-c-brand-3: #14b8a6;
+  --vp-c-brand-soft: rgba(20, 184, 166, 0.16);
+
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(120deg, #0d9488 20%, #38bdf8);
+  --vp-home-hero-image-background-image: linear-gradient(135deg, #14b8a6 30%, #38bdf8);
+  --vp-home-hero-image-filter: blur(56px);
+}
+
+html.dark {
+  --vp-c-brand-1: #2dd4bf;
+  --vp-c-brand-2: #14b8a6;
+  --vp-c-brand-3: #0d9488;
+  --vp-c-brand-soft: rgba(45, 212, 191, 0.18);
+
+  --vp-home-hero-name-background: linear-gradient(120deg, #2dd4bf 20%, #38bdf8);
+}
+
+/* feature cards: lift + accent border on hover */
+.VPFeature {
+  transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+}
+.VPFeature:hover {
+  border-color: var(--vp-c-brand-2);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(20, 184, 166, 0.08);
+}
+.VPFeature .icon {
+  font-size: 1.6em;
+}
+
+/* hero image glow */
+.VPImage.image-src {
+  filter: drop-shadow(0 12px 32px rgba(20, 184, 166, 0.25));
+}
+
+/* pipeline diagram breathing room on content pages */
+.diagram {
+  margin: 24px 0;
+  padding: 20px 24px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  background: var(--vp-c-bg-soft);
+}
+.diagram img {
+  width: 100%;
+  height: auto;
+}
+
+/* cleaner custom-container titles */
+.custom-block.tip .custom-block-title,
+.custom-block.warning .custom-block-title {
+  letter-spacing: 0.02em;
+}

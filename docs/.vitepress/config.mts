@@ -1,14 +1,26 @@
 import { defineConfig } from 'vitepress'
 
+// project-path URL until the custom subdomain attaches — flip to
+// '/' when the CNAME goes live (Pages serves whichever is configured)
+const BASE = '/npp-mobile-sync/'
+
 export default defineConfig({
   title: 'NppMobileSync',
   description: 'Two-way folder sync between Notepad++ and your phone — iPhone or Android.',
-  // project-path URL until the custom subdomain attaches — flip to
-  // '/' when the CNAME goes live (Pages serves whichever is configured)
-  base: '/npp-mobile-sync/',
+  base: BASE,
   cleanUrls: true,
+  lastUpdated: true,
+
+  head: [
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${BASE}logo.svg` }],
+    ['meta', { name: 'theme-color', content: '#14b8a6' }],
+    ['meta', { property: 'og:title', content: 'NppMobileSync' }],
+    ['meta', { property: 'og:description', content: 'Two-way folder sync between Notepad++ and your phone — iPhone or Android. No accounts, no servers, just a folder.' }],
+    ['meta', { property: 'og:type', content: 'website' }],
+  ],
 
   themeConfig: {
+    logo: { src: '/logo.svg', alt: 'NppMobileSync' },
     nav: [
       { text: 'Guide', link: '/guide/getting-started' },
       { text: 'Transports', link: '/transports/' },
