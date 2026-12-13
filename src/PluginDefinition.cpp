@@ -91,8 +91,10 @@ void onNppReady()
         funcItem[kAutoSyncIdx]._cmdID, g_settings.autoSync ? TRUE : FALSE);
 
     g_ready = true;
-    nppis::logLine(g_logFile, L"plugin ready; remote_dir=" +
-        (g_settings.remoteDir.empty() ? std::wstring(L"(unset)") : g_settings.remoteDir));
+    nppis::logLine(g_logFile, L"plugin ready; remote=" +
+        (g_settings.remoteUrl.empty()
+            ? (g_settings.remoteDir.empty() ? std::wstring(L"(unset)") : g_settings.remoteDir)
+            : g_settings.remoteUrl));
 
     g_panel.init((HINSTANCE)g_module, nppData._nppHandle);
     g_panel.setLocalDir(g_settings.localDir);
@@ -117,8 +119,8 @@ void onNppReady()
         ::SendMessage(nppData._nppHandle, NPPM_DMMREGASDCKDLG, 0, (LPARAM)&d);
     }
 
-    if (g_settings.remoteDir.empty()) {
-        setStatus(L"remote_dir not set - choose 'Settings...' in the Mobile Sync menu");
+    if (g_settings.remoteDir.empty() && g_settings.remoteUrl.empty()) {
+        setStatus(L"remote not set - choose 'Settings...' in the Mobile Sync menu");
         return;
     }
     startWorker();
@@ -141,7 +143,7 @@ void onNppFileSaved(UINT_PTR bufferId)
         g_worker.reset();
         ::SendMessage(nppData._nppHandle, NPPM_SETMENUITEMCHECK,
             funcItem[kAutoSyncIdx]._cmdID, g_settings.autoSync ? TRUE : FALSE);
-        if (!g_settings.remoteDir.empty()) startWorker();
+        if (!g_settings.remoteDir.empty() || !g_settings.remoteUrl.empty()) startWorker();
         setStatus(L"settings reloaded");
         nppis::logLine(g_logFile, L"settings reloaded from INI");
         return;
@@ -169,7 +171,7 @@ void cmdSyncNow()
         setStatus(L"sync requested");
     } else {
         ::MessageBoxW(nppData._nppHandle,
-            L"remote_dir is not configured.\nSet it in Plugins > Mobile Sync > Settings...",
+            L"remote is not configured.\nSet it in Plugins > Mobile Sync > Settings...",
             L"Mobile Sync", MB_OK | MB_ICONINFORMATION);
     }
 }
@@ -188,7 +190,7 @@ void cmdSendCurrent()
         setStatus(std::wstring(L"sending ") + fs::path(path).filename().wstring());
     } else {
         ::MessageBoxW(nppData._nppHandle,
-            L"remote_dir is not configured.\nSet it in Plugins > Mobile Sync > Settings...",
+            L"remote is not configured.\nSet it in Plugins > Mobile Sync > Settings...",
             L"Mobile Sync", MB_OK | MB_ICONINFORMATION);
     }
 }
@@ -208,8 +210,11 @@ void cmdOpenRemote()
     if (!g_settings.remoteDir.empty())
         ::ShellExecuteW(nppData._nppHandle, L"explore", g_settings.remoteDir.c_str(),
             nullptr, nullptr, SW_SHOW);
+    else if (!g_settings.remoteUrl.empty())
+        ::ShellExecuteW(nppData._nppHandle, L"open", g_settings.remoteUrl.c_str(),
+            nullptr, nullptr, SW_SHOW);
     else
-        setStatus(L"remote_dir not set");
+        setStatus(L"remote not set");
 }
 
 void cmdOpenSettings()

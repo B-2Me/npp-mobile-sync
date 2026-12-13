@@ -12,65 +12,6 @@ bool LocalFileStore::available()
     return fs::is_directory(_root, ec);
 }
 
-static bool isIgnoredRel(const std::wstring& rel)
-{
-    for (const auto& part : fs::path(rel)) {
-        const std::wstring n = part.wstring();
-        if (n == L".conflicts" || n == L".stfolder" || n == L".stignore"
-            || n == L".stversions" || n.rfind(L".syncthing.", 0) == 0)
-            return true;
-    }
-    return false;
-}
-
-static bool wildMatch(const wchar_t* pat, const wchar_t* str)
-{
-    while (*pat) {
-        if (*pat == L'*') {
-            while (*pat == L'*') ++pat;
-            if (!*pat) return true;
-            for (const wchar_t* s = str; ; ++s) {
-                if (wildMatch(pat, s)) return true;
-                if (!*s) return false;
-            }
-        }
-        if (!*str) return false;
-        if (*pat != L'?' && towlower(*pat) != towlower(*str)) return false;
-        ++pat; ++str;
-    }
-    return !*str;
-}
-
-// rel is '/'-separated. Patterns: '?'/'*' case-insensitive; no slash =>
-// match any path component; trailing '/' => directory pattern (matches
-// the dir and anything under it, never a file of that name).
-static bool patMatch(const std::wstring& patIn, const std::wstring& rel, bool isDir)
-{
-    std::wstring p = patIn;
-    bool dirPat = !p.empty() && (p.back() == L'/' || p.back() == L'\\');
-    if (dirPat) p.pop_back();
-    if (p.empty()) return false;
-    if (p.find_first_of(L"/\\") != std::wstring::npos)
-        return !dirPat && wildMatch(p.c_str(), rel.c_str());
-    for (size_t pos = 0; ;) {
-        size_t sep = rel.find(L'/', pos);
-        bool last = (sep == std::wstring::npos);
-        std::wstring comp = rel.substr(pos, last ? std::wstring::npos : sep - pos);
-        if (!(dirPat && last && !isDir) && wildMatch(p.c_str(), comp.c_str()))
-            return true;
-        if (last) return false;
-        pos = sep + 1;
-    }
-}
-
-static bool matchAny(const std::vector<std::wstring>& pats,
-                     const std::wstring& rel, bool isDir)
-{
-    for (const auto& p : pats)
-        if (patMatch(p, rel, isDir)) return true;
-    return false;
-}
-
 bool LocalFileStore::list(std::vector<FileEntry>& out)
 {
     out.clear();

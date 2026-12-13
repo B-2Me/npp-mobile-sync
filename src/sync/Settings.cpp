@@ -1,10 +1,67 @@
 #include "Settings.h"
 #include "Util.h"
 #include <windows.h>
+#include <wincrypt.h>
 #include <filesystem>
 #include <fstream>
+#include <vector>
 
 namespace nppis {
+
+// ---------- secret storage (DPAPI, per-user) ----------
+
+static std::wstring b64encode(const BYTE* d, DWORD n)
+{
+    DWORD need = 0;
+    ::CryptBinaryToStringW(d, n, CRYPT_STRING_BASE64 | CRYPT_STRING_NOCRLF,
+                           nullptr, &need);
+    std::wstring s(need, L'\0');
+    ::CryptBinaryToStringW(d, n, CRYPT_STRING_BASE64 | CRYPT_STRING_NOCRLF,
+                           s.data(), &need);
+    while (!s.empty() && (s.back() == L'\0')) s.pop_back();
+    return s;
+}
+
+static std::vector<BYTE> b64decode(const std::wstring& s)
+{
+    DWORD need = 0;
+    ::CryptStringToBinaryW(s.c_str(), (DWORD)s.size(), CRYPT_STRING_BASE64,
+                           nullptr, &need, nullptr, nullptr);
+    std::vector<BYTE> out(need);
+    ::CryptStringToBinaryW(s.c_str(), (DWORD)s.size(), CRYPT_STRING_BASE64,
+                           out.data(), &need, nullptr, nullptr);
+    out.resize(need);
+    return out;
+}
+
+// "dpapi:<base64>" — decryptable only by this user on this machine.
+// Plain values pass through unchanged so hand-edited inis still work.
+static std::wstring protectSecret(const std::wstring& plain)
+{
+    if (plain.empty()) return {};
+    DATA_BLOB in{ (DWORD)(plain.size() * sizeof(wchar_t)),
+                  (BYTE*)plain.data() }, out{};
+    if (!::CryptProtectData(&in, L"NppMobileSync", nullptr, nullptr,
+                           nullptr, 0, &out))
+        return plain;
+    std::wstring r = L"dpapi:" + b64encode(out.pbData, out.cbData);
+    ::LocalFree(out.pbData);
+    return r;
+}
+
+static std::wstring unprotectSecret(const std::wstring& stored)
+{
+    if (stored.rfind(L"dpapi:", 0) != 0) return stored;
+    std::vector<BYTE> blob = b64decode(stored.substr(6));
+    if (blob.empty()) return {};
+    DATA_BLOB in{ (DWORD)blob.size(), blob.data() }, out{};
+    if (!::CryptUnprotectData(&in, nullptr, nullptr, nullptr, nullptr,
+                             0, &out))
+        return {};
+    std::wstring r((const wchar_t*)out.pbData, out.cbData / sizeof(wchar_t));
+    ::LocalFree(out.pbData);
+    return r;
+}
 
 Settings loadSettings(const std::wstring& iniPath)
 {
@@ -16,6 +73,12 @@ Settings loadSettings(const std::wstring& iniPath)
     s.localDir.assign(buf, n);
     n = ::GetPrivateProfileStringW(L"sync", L"remote_dir", L"", buf, _countof(buf), iniPath.c_str());
     s.remoteDir.assign(buf, n);
+    n = ::GetPrivateProfileStringW(L"sync", L"remote_url", L"", buf, _countof(buf), iniPath.c_str());
+    s.remoteUrl.assign(buf, n);
+    n = ::GetPrivateProfileStringW(L"sync", L"remote_user", L"", buf, _countof(buf), iniPath.c_str());
+    s.remoteUser.assign(buf, n);
+    n = ::GetPrivateProfileStringW(L"sync", L"remote_pass", L"", buf, _countof(buf), iniPath.c_str());
+    s.remotePass = unprotectSecret(std::wstring(buf, n));
     s.autoSync = ::GetPrivateProfileIntW(L"sync", L"auto_sync", 1, iniPath.c_str()) != 0;
     s.syncOnSave = ::GetPrivateProfileIntW(L"sync", L"sync_on_save", 1, iniPath.c_str()) != 0;
     s.pollSeconds = (int)::GetPrivateProfileIntW(L"sync", L"poll_seconds", 30, iniPath.c_str());
@@ -49,6 +112,9 @@ void saveSettings(const std::wstring& iniPath, const Settings& s)
 {
     ::WritePrivateProfileStringW(L"sync", L"local_dir", s.localDir.c_str(), iniPath.c_str());
     ::WritePrivateProfileStringW(L"sync", L"remote_dir", s.remoteDir.c_str(), iniPath.c_str());
+    ::WritePrivateProfileStringW(L"sync", L"remote_url", s.remoteUrl.c_str(), iniPath.c_str());
+    ::WritePrivateProfileStringW(L"sync", L"remote_user", s.remoteUser.c_str(), iniPath.c_str());
+    ::WritePrivateProfileStringW(L"sync", L"remote_pass", protectSecret(s.remotePass).c_str(), iniPath.c_str());
     ::WritePrivateProfileStringW(L"sync", L"auto_sync", s.autoSync ? L"1" : L"0", iniPath.c_str());
     ::WritePrivateProfileStringW(L"sync", L"sync_on_save", s.syncOnSave ? L"1" : L"0", iniPath.c_str());
     ::WritePrivateProfileStringW(L"sync", L"poll_seconds", std::to_wstring(s.pollSeconds).c_str(), iniPath.c_str());
@@ -78,7 +144,15 @@ void writeDefaultSettings(const std::wstring& iniPath)
         L";   SMB share    : the local folder you share (e.g. C:\\NppSync shared as \\\\PC\\NppSync)\r\n"
         L";   Syncthing    : the Syncthing-shared folder on this PC\r\n"
         L";   OneDrive/etc.: any cloud-drive folder works the same way\r\n"
+        L";   WebDAV       : leave remote_dir empty and set remote_url instead\r\n"
         L"remote_dir=\r\n"
+        L"\r\n"
+        L"; WebDAV transport (wins over remote_dir when set). Point at a\r\n"
+        L"; dufs/nginx-dav collection, optionally fronted by a NerazimNet\r\n"
+        L"; tunnel. remote_pass is stored DPAPI-encrypted on save.\r\n"
+        L"remote_url=       ; e.g. https://vps.example.com/nppsync/\r\n"
+        L"remote_user=\r\n"
+        L"remote_pass=\r\n"
         L"\r\n"
         L"auto_sync=1       ; 1 = sync on folder-change events / poll\r\n"
         L"sync_on_save=1    ; 1 = sync when you save a file inside local_dir\r\n"

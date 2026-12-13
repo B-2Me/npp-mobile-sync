@@ -1,5 +1,6 @@
 #include "SyncWorker.h"
 #include "SyncEngine.h"
+#include "WebDavStore.h"
 #include "Util.h"
 #include <algorithm>
 #include <chrono>
@@ -8,6 +9,15 @@
 namespace nppis {
 
 namespace {
+
+// remote_url wins over remote_dir when both are set.
+std::unique_ptr<IFileStore> makeRemoteStore(const Settings& s)
+{
+    if (!s.remoteUrl.empty())
+        return std::make_unique<WebDavStore>(s.remoteUrl, s.remoteUser,
+            s.remotePass, s.exclude, s.include);
+    return std::make_unique<LocalFileStore>(s.remoteDir, s.exclude, s.include);
+}
 
 struct DirWatch {
     HANDLE dir = INVALID_HANDLE_VALUE;
@@ -131,7 +141,7 @@ void SyncWorker::drainOps()
     }
 
     if (push) {
-        auto remote = std::make_unique<LocalFileStore>(_s.remoteDir, _s.exclude, _s.include);
+        auto remote = makeRemoteStore(_s);
         SyncEngine eng(_s.localDir, std::move(remote), _stateFile,
             [this](const std::wstring& m) { logLine(_logFile, m); });
         std::wstring err;
@@ -149,7 +159,7 @@ void SyncWorker::drainOps()
 
 void SyncWorker::doSync(const wchar_t* reason)
 {
-    auto remote = std::make_unique<LocalFileStore>(_s.remoteDir, _s.exclude, _s.include);
+    auto remote = makeRemoteStore(_s);
     SyncEngine eng(_s.localDir, std::move(remote), _stateFile,
         [this](const std::wstring& m) { logLine(_logFile, m); },
         _s.exclude, _s.include);

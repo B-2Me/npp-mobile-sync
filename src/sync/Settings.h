@@ -8,6 +8,10 @@ namespace nppis {
 struct Settings {
     std::wstring localDir;      // folder on this PC whose contents get mirrored
     std::wstring remoteDir;     // folder the phone can reach (iCloud/SMB/Syncthing/...)
+    // WebDAV transport — remote_url non-empty wins over remote_dir.
+    std::wstring remoteUrl;     // e.g. https://vps.example.com/nppsync/
+    std::wstring remoteUser;    // basic-auth user (optional)
+    std::wstring remotePass;    // basic-auth pass; ini stores it DPAPI-encrypted
     bool autoSync = true;       // sync on watcher events / poll
     bool syncOnSave = true;     // sync right after a file under localDir is saved
     int  pollSeconds = 30;      // fallback poll interval when dir watch is unavailable; 0 = off
