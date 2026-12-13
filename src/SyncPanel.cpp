@@ -91,19 +91,30 @@ void SyncPanel::layout()
 {
     if (!_hSelf) return;
     RECT rc; ::GetClientRect(_hSelf, &rc);
-    int w = rc.right, h = rc.bottom, m = 7;
-    ::MoveWindow(::GetDlgItem(_hSelf, IDC_LBL_STATUS), 48, m + 1, w - 55, 10, TRUE);
-    int btnY = h - 26, lbl2Y = btnY - 12;
-    int conflH = (int)((h - 60) * 0.40);
-    int conflTop = lbl2Y + 12 - conflH;
-    ::MoveWindow(::GetDlgItem(_hSelf, IDC_LBL_CONFLICTS), m, lbl2Y, 100, 10, TRUE);
-    ::MoveWindow(::GetDlgItem(_hSelf, IDC_LST_CONFLICTS), m, conflTop < m + 20 ? m + 20 : conflTop, w - 2 * m, conflH, TRUE);
-    ::MoveWindow(::GetDlgItem(_hSelf, IDC_LST_ACTIVITY), m, m + 12, w - 2 * m,
-        (conflTop < m + 20 ? m + 20 : conflTop) - m - 14, TRUE);
-    int bw = (w - 2 * m - 12) / 3;
-    ::MoveWindow(::GetDlgItem(_hSelf, IDC_BTN_SYNC), m, btnY, bw, 15, TRUE);
-    ::MoveWindow(::GetDlgItem(_hSelf, IDC_BTN_OPEN), m + bw + 6, btnY, bw, 15, TRUE);
-    ::MoveWindow(::GetDlgItem(_hSelf, IDC_BTN_REFRESH), m + 2 * (bw + 6), btnY, bw, 15, TRUE);
+    const int w = rc.right, h = rc.bottom, m = 7;
+    if (w < 2 * m + 20 || h < 80) return; // degenerate size during dock transitions
+
+    // top-down flow: status | activity list | "Conflicts:" | conflict list | buttons
+    int y = m;
+    ::MoveWindow(::GetDlgItem(_hSelf, IDC_LBL_STATUS), 48, y + 1, w - 55, 10, TRUE);
+    y += 14;
+
+    const int btnH = 16, btnY = h - m - btnH;
+    const int lbl2H = 12;
+    int conflH = (btnY - y - m - lbl2H - m) * 2 / 5;   // ~40% of the free space
+    if (conflH < 40) conflH = 40;
+    const int conflLblY = btnY - m - conflH - lbl2H;
+    const int actH = conflLblY - m - y;                 // activity gets the rest
+    if (actH < 30) return;                              // too small to lay out sanely
+
+    ::MoveWindow(::GetDlgItem(_hSelf, IDC_LST_ACTIVITY), m, y, w - 2 * m, actH, TRUE);
+    ::MoveWindow(::GetDlgItem(_hSelf, IDC_LBL_CONFLICTS), m, conflLblY, 120, lbl2H - 2, TRUE);
+    ::MoveWindow(::GetDlgItem(_hSelf, IDC_LST_CONFLICTS), m, conflLblY + lbl2H, w - 2 * m, conflH, TRUE);
+
+    const int bw = (w - 2 * m - 12) / 3;
+    ::MoveWindow(::GetDlgItem(_hSelf, IDC_BTN_SYNC), m, btnY, bw, btnH, TRUE);
+    ::MoveWindow(::GetDlgItem(_hSelf, IDC_BTN_OPEN), m + bw + 6, btnY, bw, btnH, TRUE);
+    ::MoveWindow(::GetDlgItem(_hSelf, IDC_BTN_REFRESH), m + 2 * (bw + 6), btnY, w - m - (m + 2 * (bw + 6)), btnH, TRUE);
 }
 
 INT_PTR CALLBACK SyncPanel::dlgProc(HWND hDlg, UINT msg, WPARAM wp, LPARAM lp)
