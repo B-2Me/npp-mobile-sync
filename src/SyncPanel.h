@@ -31,6 +31,7 @@ private:
     static INT_PTR CALLBACK dlgProc(HWND, UINT, WPARAM, LPARAM);
     void layout();
     void openSelectedConflict();
+    void openSelectedActivity();
 
     HWND _hSelf = nullptr;
     HINSTANCE _hInst = nullptr;

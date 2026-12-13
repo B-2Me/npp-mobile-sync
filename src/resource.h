@@ -14,3 +14,4 @@
 #define IDC_BTN_OPEN         1005
 #define IDC_BTN_REFRESH      1006
 #define IDC_LBL_CONFLICTS    1007
+#define IDC_LBL_LS           1008

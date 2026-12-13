@@ -87,6 +87,26 @@ void SyncPanel::openSelectedConflict()
         onOpenConflict((fs::path(_localDir) / L".conflicts" / name).wstring());
 }
 
+void SyncPanel::openSelectedActivity()
+{
+    HWND lb = ::GetDlgItem(_hSelf, IDC_LST_ACTIVITY);
+    int sel = (int)::SendMessageW(lb, LB_GETCURSEL, 0, 0);
+    if (sel < 0) return;
+    wchar_t text[1024] = {0};
+    ::SendMessageW(lb, LB_GETTEXT, sel, (LPARAM)text);
+    // activity lines are "<action> : <relpath>" — take after the last ": "
+    std::wstring s = text;
+    size_t sep = s.rfind(L": ");
+    if (sep == std::wstring::npos) return;
+    fs::path p = fs::path(_localDir) / s.substr(sep + 2);
+    std::error_code ec;
+    if (fs::exists(p, ec)) {
+        if (onOpenConflict) onOpenConflict(p.wstring());
+    } else {
+        setStatus(L"not in local_dir: " + s.substr(sep + 2));
+    }
+}
+
 void SyncPanel::layout()
 {
     if (!_hSelf) return;
@@ -96,6 +116,7 @@ void SyncPanel::layout()
 
     // top-down flow: status | activity list | "Conflicts:" | conflict list | buttons
     int y = m;
+    ::MoveWindow(::GetDlgItem(_hSelf, IDC_LBL_LS), m, y + 1, 40, 10, TRUE);
     ::MoveWindow(::GetDlgItem(_hSelf, IDC_LBL_STATUS), 48, y + 1, w - 55, 10, TRUE);
     y += 14;
 
@@ -150,6 +171,9 @@ INT_PTR CALLBACK SyncPanel::dlgProc(HWND hDlg, UINT msg, WPARAM wp, LPARAM lp)
             return TRUE;
         case IDC_LST_CONFLICTS:
             if (HIWORD(wp) == LBN_DBLCLK) { self->openSelectedConflict(); return TRUE; }
+            break;
+        case IDC_LST_ACTIVITY:
+            if (HIWORD(wp) == LBN_DBLCLK) { self->openSelectedActivity(); return TRUE; }
             break;
         }
         break;
