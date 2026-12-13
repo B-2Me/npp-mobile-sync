@@ -27,6 +27,21 @@ The plugin mirrors `local_dir` ↔ `remote_dir` both ways:
 - deletions propagate both ways
 - log: `%APPDATA%\Notepad++\plugins\config\NppMobileSync.log`
 
+## Install
+
+1. **Install [Notepad++](https://notepad-plus-plus.org/downloads/)** if you
+   haven't — any recent release, any architecture (x64 / x86 / ARM64 all
+   supported). `winget install Notepad++.Notepad++` works too.
+2. Download `NppMobileSync.<ver>.<arch>.zip` from
+   [releases](https://github.com/B-2Me/npp-mobile-sync/releases/latest)
+   and unzip into `%ProgramFiles%\Notepad++\plugins\` so you get
+   `plugins\NppMobileSync\NppMobileSync.dll`.
+3. Restart Notepad++ → **Plugins → Mobile Sync → Settings…** and set
+   `local_dir` / `remote_dir`. Saving the INI live-reloads — done.
+
+Once the [plugin-list submission](#roadmap--ideas) lands this all becomes
+*Plugins → Plugins Admin → Mobile Sync → Install*.
+
 ## Pick your transport
 
 `remote_dir` is just a folder. What makes it reach the phone is your choice:

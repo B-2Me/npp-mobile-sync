@@ -6,6 +6,21 @@ touches the network — the transport is whatever syncs `remote_dir` for you.
 
 <div class="diagram"><img src="/diagram.svg" alt="Notepad++ to phone sync pipeline"></div>
 
+## Prerequisites: Notepad++
+
+NppMobileSync is a plugin for [Notepad++](https://notepad-plus-plus.org/),
+the free Windows text editor. If you don't already run it, grab the
+installer from the [official downloads page](https://notepad-plus-plus.org/downloads/)
+— any recent release works.
+
+- **Which architecture?** Pick whatever matches your machine — the plugin
+  ships x64, x86, and ARM64 builds, so any Notepad++ edition is covered
+- **Portable installs work too** — the plugin folder is always
+  `<Notepad++>\plugins\`, wherever the program lives
+- **Plugins Admin** — once the plugin-list submission lands, installation
+  becomes *Plugins → Plugins Admin → Mobile Sync → Install* and skips the
+  manual zip step below entirely
+
 ## 1. Install the plugin
 
 Download `NppMobileSync.1.0.0.<arch>.zip` from
