@@ -74,3 +74,16 @@ Edit and save files inside `local_dir` — they sync automatically
 use **Send current file to phone** or the Explorer
 *Send to → Send to phone* entry. The **Sync panel** menu command opens a
 docked view of everything the engine is doing.
+
+## Updating
+
+Notepad++ doesn't auto-update plugins — upgrades are always manual:
+
+- **Before Plugins Admin listing** — watch
+  [releases](https://github.com/B-2Me/npp-mobile-sync/releases) and
+  re-unzip the new archive over the old plugin folder
+- **After the plugin-list submission lands** — new versions appear in
+  *Plugins → Plugins Admin → Updates*; click Update and restart
+
+Your `local_dir`, `remote_dir`, INI settings, and `.conflicts/` survive
+any update untouched — only the DLL is replaced.
