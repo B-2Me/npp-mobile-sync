@@ -62,9 +62,16 @@ int wmain(int argc, wchar_t** argv)
         std::ofstream f(local / f1, std::ios::binary);
         f << "hello from PC\n";
     }
+    // Nested dir exercises recursive Depth-1 PROPFIND — a server's echo
+    // of the collection itself used to recurse forever (0xc0000409).
+    {
+        fs::create_directories(local / L"sub\\inner");
+        std::ofstream f(local / L"sub\\inner\\nested.txt", std::ios::binary);
+        f << "nested file\n";
+    }
     SyncReport r = runSync(local, s);
     std::printf("sync1: %ls\n", r.summary().c_str());
-    check(r.pushed == 1 && r.errors == 0, "push new file");
+    check(r.pushed == 2 && r.errors == 0, "push new files");
 
     // --- stability: identical state must produce a no-op sync ---
     r = runSync(local, s);
@@ -120,19 +127,24 @@ int wmain(int argc, wchar_t** argv)
         WebDavStore fin(s.remoteUrl, s.remoteUser, s.remotePass);
         std::vector<FileEntry> entries;
         check(fin.list(entries), "final remote list");
-        bool f1Gone = true, f2There = false;
+        bool f1Gone = true, f2There = false, nestedThere = false;
         for (auto& e : entries) {
             if (e.relPath == f1) f1Gone = false;
             if (e.relPath == f2) f2There = true;
+            if (e.relPath == L"sub/inner/nested.txt") nestedThere = true;
         }
-        check(f1Gone && f2There, "remote state correct");
+        check(f1Gone && f2There && nestedThere, "remote state correct");
     }
 
     // cleanup: leave remote tidy
     {
         WebDavStore clean(s.remoteUrl, s.remoteUser, s.remotePass);
         clean.remove(f2);
+        clean.remove(L"sub/inner/nested.txt");
+        clean.remove(L"sub/inner");
+        clean.remove(L"sub");
     }
+    fs::remove_all(local / L"sub");
     fs::remove(local / f2);
     fs::remove(local.parent_path() / L".smoke-state.txt");
 

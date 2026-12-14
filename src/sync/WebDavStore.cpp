@@ -277,9 +277,14 @@ bool WebDavStore::propfind(const std::wstring& davPath,
         return false;
 
     const std::wstring prefix = _basePath + L"/";
+    std::wstring selfPath = percentDecodePath(w2u8(davPath));
+    while (!selfPath.empty() && selfPath.back() == L'/') selfPath.pop_back();
     for (const auto& blk : responseBlocks(r.body)) {
         std::wstring href = percentDecodePath(tagText(blk, "href"));
-        if (href.rfind(prefix, 0) != 0) continue;   // the collection itself / junk
+        std::wstring trimmed = href;
+        while (!trimmed.empty() && trimmed.back() == L'/') trimmed.pop_back();
+        if (trimmed == selfPath) continue;          // the collection itself
+        if (href.rfind(prefix, 0) != 0) continue;   // outside our root — junk
         std::wstring rel = href.substr(prefix.size());
         if (!rel.empty() && rel.back() == L'/') rel.pop_back();
         if (rel.empty() || isIgnoredRel(rel)) continue;
