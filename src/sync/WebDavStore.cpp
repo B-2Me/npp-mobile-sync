@@ -158,8 +158,11 @@ WebDavStore::WebDavStore(std::wstring baseUrl, std::wstring user,
     while (!_basePath.empty() && _basePath.back() == L'/')
         _basePath.pop_back();
 
+    // Direct access only: remote_url is localhost/LAN or the user's own
+    // VPS endpoint. AUTOMATIC_PROXY triggers WPAD discovery inside webio
+    // which fail-fasts (0xc0000409) on a plugin worker thread.
     _session = ::WinHttpOpen(L"NppMobileSync/1.0",
-        WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
+        WINHTTP_ACCESS_TYPE_NO_PROXY,
         WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (_session) {
         ::WinHttpSetTimeouts(_session, 15000, 15000, 30000, 30000);
