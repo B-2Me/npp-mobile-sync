@@ -41,11 +41,14 @@ private:
         DWORD status = 0;
         std::string body;                 // raw bytes (XML or file data)
         int64_t lastModifiedNs = 0;       // response Last-Modified, 0 if absent
+        uint64_t lastModifiedTicks = 0;   // same value as FILETIME ticks
     };
-    // rel -> mtimes for files we pushed.
+    // rel -> mtimes for files we pushed. The PC mtime is kept as FILETIME
+    // ticks because ns-since-1601 overflows int64 and can't be inverted;
+    // reported mtimes use wrapped ns (ticks*100), matching fileTimeNs().
     struct MetaEntry {
         uint64_t size = 0;
-        int64_t mtimeNs = 0;      // PC mtime at push (authoritative)
+        uint64_t mtimeTicks = 0;  // PC mtime at push (authoritative)
         int64_t serverLmNs = 0;   // server Last-Modified observed at push
     };
 

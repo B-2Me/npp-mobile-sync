@@ -25,12 +25,31 @@ static int64_t httpDateToNs(const std::wstring& s)
     return ::SystemTimeToFileTime(&st, &ft) ? fileTimeToNs(ft) : 0;
 }
 
-static void setLocalMtime(const std::wstring& abs, int64_t mtimeNs)
+// file_clock ticks (100ns units) — the exact inverse of
+// fileTimeNs()'s wrapped multiply, so dest mtimes round-trip.
+static uint64_t fileTicks(const std::filesystem::path& p)
+{
+    std::error_code ec;
+    auto t = std::filesystem::last_write_time(p, ec);
+    return ec ? 0 : (uint64_t)t.time_since_epoch().count();
+}
+
+static int64_t ticksToNs(uint64_t ticks) { return (int64_t)(ticks * 100); }
+
+static uint64_t httpDateToTicks(const std::wstring& s)
+{
+    SYSTEMTIME st{};
+    if (!::WinHttpTimeToSystemTime(s.c_str(), &st)) return 0;
+    FILETIME ft{};
+    if (!::SystemTimeToFileTime(&st, &ft)) return 0;
+    return (uint64_t(ft.dwHighDateTime) << 32) | ft.dwLowDateTime;
+}
+
+static void setLocalMtime(const std::wstring& abs, uint64_t ticks)
 {
     FILETIME ft{};
-    uint64_t t = (uint64_t)(mtimeNs / 100);
-    ft.dwLowDateTime = (DWORD)(t & 0xFFFFFFFF);
-    ft.dwHighDateTime = (DWORD)(t >> 32);
+    ft.dwLowDateTime = (DWORD)(ticks & 0xFFFFFFFF);
+    ft.dwHighDateTime = (DWORD)(ticks >> 32);
     HANDLE h = ::CreateFileW(abs.c_str(), FILE_WRITE_ATTRIBUTES,
         FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
         nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
@@ -197,12 +216,19 @@ bool WebDavStore::request(const wchar_t* verb, const std::wstring& davPath,
             WINHTTP_HEADER_NAME_BY_INDEX, &out.status, &sz,
             WINHTTP_NO_HEADER_INDEX);
 
-        wchar_t lm[128]{};
-        DWORD lmSz = sizeof lm;
-        if (::WinHttpQueryHeaders(req, WINHTTP_QUERY_LAST_MODIFIED,
-                WINHTTP_HEADER_NAME_BY_INDEX, lm, &lmSz,
-                WINHTTP_NO_HEADER_INDEX))
-            out.lastModifiedNs = httpDateToNs(lm);
+        SYSTEMTIME st{};
+        DWORD stSz = sizeof st;
+        if (::WinHttpQueryHeaders(req,
+                WINHTTP_QUERY_LAST_MODIFIED | WINHTTP_QUERY_FLAG_SYSTEMTIME,
+                WINHTTP_HEADER_NAME_BY_INDEX, &st, &stSz,
+                WINHTTP_NO_HEADER_INDEX)) {
+            FILETIME ft{};
+            if (::SystemTimeToFileTime(&st, &ft)) {
+                out.lastModifiedTicks =
+                    (uint64_t(ft.dwHighDateTime) << 32) | ft.dwLowDateTime;
+                out.lastModifiedNs = ticksToNs(out.lastModifiedTicks);
+            }
+        }
 
         DWORD avail = 0;
         do {
@@ -263,7 +289,7 @@ bool WebDavStore::propfind(const std::wstring& davPath,
             std::string len = tagText(blk, "getcontentlength");
             if (!len.empty()) e.size = strtoull(len.c_str(), nullptr, 10);
             std::string lms = tagText(blk, "getlastmodified");
-            if (!lms.empty()) e.mtimeNs = httpDateToNs(u82w(lms));
+            if (!lms.empty()) e.mtimeNs = ticksToNs(httpDateToTicks(u82w(lms)));
             files.push_back(std::move(e));
         }
     }
@@ -307,7 +333,7 @@ bool WebDavStore::listDir(const std::wstring& davPath,
         // (or another client) rewrote the file and server time rules.
         auto mi = _meta.find(e.relPath);
         if (mi != _meta.end() && e.mtimeNs == mi->second.serverLmNs)
-            e.mtimeNs = mi->second.mtimeNs;
+            e.mtimeNs = ticksToNs(mi->second.mtimeTicks);
         out.push_back(std::move(e));
     }
     return true;
@@ -349,7 +375,7 @@ bool WebDavStore::loadMeta()
         if (t3 == std::string::npos) continue;
         MetaEntry m;
         m.size       = strtoull(line.c_str(), nullptr, 10);
-        m.mtimeNs    = strtoll(line.c_str() + t1 + 1, nullptr, 10);
+        m.mtimeTicks = strtoull(line.c_str() + t1 + 1, nullptr, 10);
         m.serverLmNs = strtoll(line.c_str() + t2 + 1, nullptr, 10);
         _meta[u82w(line.substr(t3 + 1))] = m;
     }
@@ -360,7 +386,7 @@ bool WebDavStore::saveMeta()
 {
     std::string buf = "# nppsync webdav meta v1\n";
     for (auto& [rel, m] : _meta)
-        buf += std::to_string(m.size) + '\t' + std::to_string(m.mtimeNs)
+        buf += std::to_string(m.size) + '\t' + std::to_string(m.mtimeTicks)
              + '\t' + std::to_string(m.serverLmNs) + '\t' + w2u8(rel) + '\n';
     DavResponse r;
     return request(L"PUT", davPathFor(kMetaName),
@@ -428,11 +454,11 @@ bool WebDavStore::readToLocal(const std::wstring& rel,
 
     // Dest mtime = what list() reports for this file, keeping the
     // engine's recorded state consistent.
-    int64_t m = r.lastModifiedNs;
+    uint64_t m = r.lastModifiedTicks;
     auto mi = _meta.find(rel);
     if (mi != _meta.end()) {
-        if (m == mi->second.serverLmNs) {
-            m = mi->second.mtimeNs;             // still our upload
+        if (r.lastModifiedNs == mi->second.serverLmNs) {
+            m = mi->second.mtimeTicks;          // still our upload
         } else {
             _meta.erase(mi);                    // rewritten remotely — stale
             saveMeta();
@@ -468,7 +494,7 @@ bool WebDavStore::writeFromLocal(const std::wstring& srcAbs,
     MetaEntry m;
     std::error_code ec;
     m.size = std::filesystem::file_size(srcAbs, ec);
-    m.mtimeNs = fileTimeNs(srcAbs);
+    m.mtimeTicks = fileTicks(srcAbs);
     m.serverLmNs = serverLastModified(rel);
     _meta[rel] = m;
     saveMeta();

@@ -11,3 +11,6 @@ docs/.vitepress/dist/
 docs/.vitepress/cache/
 notes/
 dufs.exe
+tools/dufs/dufs.yaml
+tools/dufs/logs/
+tools/dufs/run-service.ps1

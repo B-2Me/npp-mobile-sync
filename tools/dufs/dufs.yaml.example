@@ -1,0 +1,14 @@
+# dufs config for the local notes endpoint — copy to dufs.yaml (gitignored)
+# and fill in a strong password. The password must match the basic-auth
+# credentials nginx enforces at the tunnel edge: the Authorization header
+# passes through FRP unchanged, so one pair satisfies both layers.
+serve-path: C:\Users\nates\Sync\NppSync
+bind: 127.0.0.1            # localhost only — the tunnel reaches it; the LAN can't
+port: 5599
+auth:
+  - notes:CHANGEME@/:rw    # single rw user; nginx checks the same pair
+allow-upload: true
+allow-delete: true
+allow-search: true
+allow-hash: true
+# stdout/stderr are captured by the service wrapper into logs/dufs-service.log
