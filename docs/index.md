@@ -43,5 +43,5 @@ features:
 ## Support the project
 
 NppMobileSync is free and open source (GPL-2.0). If it saves you time,
-you can [sponsor the project on GitHub](https://github.com/sponsors/B-2Me)
+you can [buy Nathan a coffee](https://buymeacoffee.com/nathan_)
 — it helps keep the releases coming.

@@ -26,7 +26,7 @@ export default defineConfig({
       { text: 'Transports', link: '/transports/' },
       { text: 'Development', link: '/development' },
       { text: 'v1.0.1', link: 'https://github.com/B-2Me/npp-mobile-sync/releases/latest' },
-      { text: 'Sponsor', link: 'https://github.com/sponsors/B-2Me' },
+      { text: 'Sponsor', link: 'https://buymeacoffee.com/nathan_' },
     ],
     sidebar: [
       {
@@ -65,7 +65,7 @@ export default defineConfig({
     },
     search: { provider: 'local' },
     footer: {
-      message: 'GPL-2.0 — built on the official Notepad++ plugin template · <a href="https://github.com/sponsors/B-2Me">Sponsor on GitHub</a>',
+      message: 'GPL-2.0 — built on the official Notepad++ plugin template · <a href="https://buymeacoffee.com/nathan_">Buy me a coffee</a>',
       copyright: 'B-2Me',
     },
   },
