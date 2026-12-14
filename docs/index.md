@@ -39,3 +39,9 @@ features:
     title: Send To integration
     details: Right-click any file in Explorer → Send to → Send to phone. Per-user, zero admin.
 ---
+
+## Support the project
+
+NppMobileSync is free and open source (GPL-2.0). If it saves you time,
+you can [sponsor the project on GitHub](https://github.com/sponsors/B-2Me)
+— it helps keep the releases coming.

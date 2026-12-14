@@ -1,5 +1,7 @@
 # NppMobileSync
 
+[![Sponsor](https://img.shields.io/badge/sponsor-30363D?logo=GitHub-Sponsors&logoColor=#EA4AAA)](https://github.com/sponsors/B-2Me)
+
 A Notepad++ plugin that syncs a notes folder with your phone — iPhone,
 Android, anything that can reach a shared folder. The plugin never talks to
 the device directly; it syncs a local folder with a "remote" folder that
