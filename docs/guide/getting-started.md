@@ -61,8 +61,9 @@ watcher/poller starts.
 `remote_dir` is just a folder. Pick whatever carries it to your phone —
 the [transports](/transports/) section has per-platform walkthroughs:
 
-- **[Syncthing](/transports/syncthing)** — E2E encrypted, works over the
-  internet, best for most people (iPhone: Synctrain; Android: Syncthing-Fork)
+- **[Syncthing](/transports/syncthing)** ⭐ **recommended** — E2E encrypted,
+  works remotely over the internet (not just your LAN), no account needed
+  (iPhone: Synctrain; Android: Syncthing-Fork)
 - **[SMB share](/transports/smb)** — most private, LAN/tailnet only
 - **[iCloud Drive](/transports/icloud)** — least friction on iPhone
 - **[Git](/transports/git)** — version history on the wire

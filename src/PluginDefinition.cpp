@@ -120,7 +120,7 @@ void onNppReady()
     }
 
     if (g_settings.remoteDir.empty() && g_settings.remoteUrl.empty()) {
-        setStatus(L"remote not set - choose 'Settings...' in the Mobile Sync menu");
+        setStatus(L"remote not set - Settings... (suggestion: a Syncthing folder works remotely, not just LAN)");
         return;
     }
     startWorker();
