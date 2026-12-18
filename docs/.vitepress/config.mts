@@ -46,6 +46,7 @@ export default defineConfig({
           { text: 'SMB share', link: '/transports/smb' },
           { text: 'iCloud Drive', link: '/transports/icloud' },
           { text: 'Git', link: '/transports/git' },
+          { text: 'WebDAV', link: '/transports/webdav' },
         ],
       },
       {

@@ -107,11 +107,23 @@ changes automatically after syncs. For real privacy use a
 self-hosted remote (Gitea etc.) or git-crypt — a GitHub "private" repo is only
 access-controlled, not encrypted from the provider.
 
-### WebDAV (planned, phase 2)
+### WebDAV (self-hosted endpoint)
 
-The sync engine already talks to an `IFileStore` interface
-(`src/sync/FileStore.h`); a `WebDavStore` implementing PROPFIND/GET/PUT/DELETE
-over WinHTTP slots in without touching the merge logic.
+Point `remote_url` at a WebDAV collection (wins over `remote_dir`) —
+dufs, nginx-dav, Nextcloud, anything that speaks PROPFIND:
+
+```ini
+remote_url=https://vps.example.com/nppsync/
+remote_user=you
+remote_pass=secret    ; stored DPAPI-encrypted after save
+```
+
+`tools/dufs/` ships a hardened localhost kit (`install-service.ps1` runs
+a single-binary `dufs` endpoint at logon on `127.0.0.1:5599`) — the
+easiest way to run your own endpoint. Basic auth over plain HTTP is
+cleartext — use HTTPS anywhere but localhost. Phone-side, FileBrowser /
+FE File Explorer (iOS) and FolderSync / Solid Explorer (Android) all
+mount WebDAV natively.
 
 ## Settings
 
@@ -193,7 +205,6 @@ per-user, no admin).
 
 ## Roadmap / ideas
 
-- `WebDavStore` backend (WinHTTP PROPFIND/GET/PUT) for self-hosted servers
 - multiple `local_dir`/`remote_dir` pairs
 - publish to the Notepad++ plugins list (nppPluginList)
 

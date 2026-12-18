@@ -17,6 +17,12 @@ local_dir=C:\Users\you\Documents\NppSync
 ; folder, an iCloud Drive folder, a git working copy, ...
 remote_dir=
 
+; OR point at a WebDAV collection instead — wins over remote_dir when
+; set. remote_pass is stored DPAPI-encrypted after save.
+remote_url=             ; e.g. https://vps.example.com/nppsync/
+remote_user=
+remote_pass=
+
 ; 1 = sync on folder-change events and the poll timer
 auto_sync=1
 
@@ -48,8 +54,10 @@ git_commit_message=     ; empty = 'npp-mobile-sync auto-commit'
 
 ## Notes
 
-- **`remote_dir` is required** — with it empty the plugin idles and the
-  status bar says so. Everything else has working defaults.
+- **`remote_dir` or `remote_url` is required** — with both empty the
+  plugin idles and the status bar says so. Set `remote_url` to use a
+  [WebDAV endpoint](/transports/webdav) instead of a local folder.
+  Everything else has working defaults.
 - **Deletions propagate both ways.** Keep `local_dir` scoped to files you
   actually want on the phone — don't point it at `Documents` as a whole.
 - **The state file** (`NppMobileSync.state`, same folder as the INI) is

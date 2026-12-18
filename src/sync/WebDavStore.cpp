@@ -281,6 +281,12 @@ bool WebDavStore::propfind(const std::wstring& davPath,
     while (!selfPath.empty() && selfPath.back() == L'/') selfPath.pop_back();
     for (const auto& blk : responseBlocks(r.body)) {
         std::wstring href = percentDecodePath(tagText(blk, "href"));
+        // Some servers return absolute URLs in <href> — strip
+        // scheme://authority so the path-prefix checks below hold
+        if (href.rfind(L"http://", 0) == 0 || href.rfind(L"https://", 0) == 0) {
+            size_t p = href.find(L'/', href.find(L"://") + 3);
+            href = (p == std::wstring::npos) ? L"/" : href.substr(p);
+        }
         std::wstring trimmed = href;
         while (!trimmed.empty() && trimmed.back() == L'/') trimmed.pop_back();
         if (trimmed == selfPath) continue;          // the collection itself

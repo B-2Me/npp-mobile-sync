@@ -15,6 +15,7 @@ on your LAN, while staying account-free and end-to-end encrypted.
 | **[SMB share](/transports/smb)** | Files → Connect to Server | Solid Explorer / Cx | ✅ | via tailnet | Low |
 | **[iCloud Drive](/transports/icloud)** | Built in | — | ❌ (E2E w/ ADP) | ✅ | Lowest on iOS |
 | **[Git](/transports/git)** | Working Copy etc. | Termux / MGit | self-hosted | ✅ | Medium |
+| **[WebDAV](/transports/webdav)** | FileBrowser / FE / Documents | FolderSync / Solid Explorer | self-hosted | ✅ | Medium |
 | Cloud folders | OneDrive/Dropbox apps | FolderSync / Autosync | ❌ | ✅ | Low |
 
 ## The one rule
