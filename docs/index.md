@@ -13,7 +13,7 @@ hero:
       text: Get started
       link: /guide/getting-started
     - theme: alt
-      text: Download v1.0.1
+      text: Download v1.0.2
       link: https://github.com/B-2Me/npp-mobile-sync/releases/latest
     - theme: alt
       text: GitHub

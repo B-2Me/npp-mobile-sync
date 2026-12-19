@@ -23,7 +23,7 @@ installer from the [official downloads page](https://notepad-plus-plus.org/downl
 
 ## 1. Install the plugin
 
-Download `NppMobileSync.1.0.1.<arch>.zip` from
+Download `NppMobileSync.1.0.2.<arch>.zip` from
 [releases](https://github.com/B-2Me/npp-mobile-sync/releases/latest)
 (x64, x86, or ARM64 — all CI-built) and unzip it into:
 
