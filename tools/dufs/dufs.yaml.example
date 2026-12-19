@@ -2,7 +2,7 @@
 # and fill in a strong password. The password must match the basic-auth
 # credentials nginx enforces at the tunnel edge: the Authorization header
 # passes through FRP unchanged, so one pair satisfies both layers.
-serve-path: C:\Users\nates\Sync\NppSync
+serve-path: C:\Users\you\Sync\NppSync   # the synced folder (plugin remote_dir equivalent)
 bind: 127.0.0.1            # localhost only — the tunnel reaches it; the LAN can't
 port: 5599
 auth:
